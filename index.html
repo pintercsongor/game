@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCADE HUB — Válassz játékot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="hub.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-left" aria-hidden="true"></div>
+  <div class="bg-orb orb-right" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <main class="container">
+    <header class="hero">
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span>ARCADE COLLECTION · 02 JÁTÉK</span>
+      </div>
+      <h1>Válassz egy <span class="gradient-text">klasszikust</span></h1>
+      <p class="subtitle">
+        Két modern böngészős retro élmény, egyetlen helyen. Nincs telepítés — csak válassz, és indul a menet.
+      </p>
+    </header>
+
+    <section class="cards" aria-label="Elérhető játékok">
+      <!-- Card 1: Labyrinth of Zorn 3D -->
+      <a class="game-card wor" href="./labyrinth-of-zorn-3d/" data-hotkey="1">
+        <div class="spotlight" aria-hidden="true"></div>
+        <div class="card-top">
+          <span class="card-index">01</span>
+          <span class="hotkey-badge">1</span>
+        </div>
+
+        <div class="art art-wor" aria-hidden="true">
+          <div class="wor-maze">
+            <svg viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Subtle perspective dungeon floor -->
+              <path d="M20 138 L95 46 L225 46 L300 138" stroke="rgba(56,242,255,0.28)" stroke-width="1.5" />
+              <line x1="65" y1="84" x2="255" y2="84" stroke="rgba(56,242,255,0.18)" stroke-width="1.2" />
+              <line x1="42" y1="112" x2="278" y2="112" stroke="rgba(56,242,255,0.22)" stroke-width="1.2" />
+              <line x1="160" y1="46" x2="160" y2="138" stroke="rgba(56,242,255,0.18)" stroke-width="1.2" />
+              <!-- Glowing maze pillars -->
+              <rect x="64" y="54" width="22" height="44" rx="2" fill="rgba(56,242,255,0.12)" stroke="#38f2ff" stroke-width="1.5" />
+              <rect x="234" y="54" width="22" height="44" rx="2" fill="rgba(168,85,247,0.14)" stroke="#c084fc" stroke-width="1.5" />
+              <!-- Radar / crosshair -->
+              <circle cx="160" cy="76" r="22" stroke="#38f2ff" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.85" />
+              <circle cx="160" cy="76" r="5" fill="#ffd447" />
+              <line x1="130" y1="76" x2="146" y2="76" stroke="#38f2ff" stroke-width="1.5" />
+              <line x1="174" y1="76" x2="190" y2="76" stroke="#38f2ff" stroke-width="1.5" />
+              <line x1="160" y1="46" x2="160" y2="62" stroke="#38f2ff" stroke-width="1.5" />
+              <line x1="160" y1="90" x2="160" y2="106" stroke="#38f2ff" stroke-width="1.5" />
+              <!-- Laser shot -->
+              <line x1="160" y1="126" x2="160" y2="96" stroke="#ffd447" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="tags">
+            <span>3D ÁRKÁD</span>
+            <span>LABIRINTUS</span>
+            <span>LÖVÖLDE</span>
+          </div>
+          <h2>Labyrinth of Zorn 3D</h2>
+          <p>
+            Neon labirintus-lövölde 3D-s perspektívával, lopakodó szörnyekkel és gyors árkád hangulattal.
+          </p>
+        </div>
+
+        <div class="card-footer">
+          <span class="cta">Játék indítása</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- Card 2: Trap Gate -->
+      <a class="game-card devil" href="./trap-gate/" data-hotkey="2">
+        <div class="spotlight" aria-hidden="true"></div>
+        <div class="card-top">
+          <span class="card-index">02</span>
+          <span class="hotkey-badge">2</span>
+        </div>
+
+        <div class="art art-devil" aria-hidden="true">
+          <div class="devil-scene">
+            <svg viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Ground / platforms -->
+              <rect x="28" y="108" width="96" height="16" rx="2" fill="rgba(255,71,105,0.14)" stroke="#ff4769" stroke-width="1.5" />
+              <rect x="148" y="88" width="60" height="14" rx="2" fill="rgba(255,212,71,0.12)" stroke="#ffd447" stroke-width="1.5" stroke-dasharray="4 3" />
+              <rect x="228" y="108" width="68" height="16" rx="2" fill="rgba(255,71,105,0.14)" stroke="#ff4769" stroke-width="1.5" />
+              <!-- Hidden spikes silhouette -->
+              <path d="M130 124 L138 106 L146 124 L154 106 L162 124" stroke="#ff4769" stroke-width="1.5" stroke-linejoin="round" opacity="0.65" />
+              <!-- Player -->
+              <rect x="64" y="80" width="18" height="24" rx="2" fill="#f8fafc" />
+              <rect x="64" y="84" width="18" height="4" fill="#ff4769" />
+              <rect x="74" y="90" width="3" height="4" fill="#09070f" />
+              <rect x="69" y="90" width="3" height="4" fill="#09070f" />
+              <!-- Jump arc -->
+              <path d="M84 82 Q 130 28, 178 78" stroke="rgba(255,212,71,0.55)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" />
+              <!-- Goal door -->
+              <rect x="252" y="62" width="26" height="42" rx="2" fill="rgba(255,212,71,0.18)" stroke="#ffd447" stroke-width="2" />
+              <rect x="257" y="67" width="16" height="37" fill="rgba(9,7,15,0.85)" />
+              <circle cx="270" cy="85" r="2" fill="#ffd447" />
+              <!-- Subtle blueprint corner tag -->
+              <rect x="28" y="22" width="54" height="16" rx="3" fill="rgba(10,43,87,0.75)" stroke="rgba(156,245,255,0.55)" stroke-width="1" />
+              <text x="55" y="33" text-anchor="middle" fill="#9cf5ff" font-family="JetBrains Mono, monospace" font-size="8">BP VIEW</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="tags">
+            <span>10 PÁLYA</span>
+            <span>RAGE GAME</span>
+            <span>BLUEPRINT</span>
+          </div>
+          <h2>Trap Gate</h2>
+          <p>
+            10 hosszú, rejtett csapdákkal teli platformer pálya. Álcázott szakadékok, kombó trükkök és beépített Blueprint nézet.
+          </p>
+        </div>
+
+        <div class="card-footer">
+          <span class="cta">Játék indítása</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+    </section>
+
+    <footer class="footer">
+      <span>Tipp: nyomj <kbd>1</kbd> vagy <kbd>2</kbd> gombot a gyors indításhoz</span>
+      <span>GitHub Pages ready · Nincs külső backend</span>
+    </footer>
+  </main>
+
+  <script>
+    // Soft mouse-tracking spotlight on cards
+    document.querySelectorAll('.game-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--mx', `${x}%`);
+        card.style.setProperty('--my', `${y}%`);
+      });
+    });
+
+    // Keyboard shortcuts: 1 or 2 to launch
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '1') {
+        window.location.href = './labyrinth-of-zorn-3d/';
+      } else if (e.key === '2') {
+        window.location.href = './trap-gate/';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Labyrinth of Zorn 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <!-- 3D WebGL Canvas container -->
+    <div id="canvas-container"></div>
+
+    <!-- Subtle CRT scanline & vignette overlay -->
+    <div class="crt-overlay" aria-hidden="true"></div>
+
+    <!-- Floating score popups projected from 3D world -->
+    <div id="popup-layer" aria-hidden="true"></div>
+
+    <!-- Subtle crosshair shown only in First-Person (Belső 3D) mode -->
+    <div id="fps-crosshair" class="hidden" aria-hidden="true"></div>
+
+    <!-- In-game HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-panel hud-p1">
+        <div class="hud-label">
+          <span class="dot dot-p1"></span>
+          <span>1. JÁTÉKOS</span>
+        </div>
+        <div class="hud-score" id="score-p1">00000</div>
+        <div class="hud-lives" id="lives-p1" aria-label="1. játékos életei"></div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-dungeon" id="dungeon-label">1. LABIRINTUS</div>
+        <div class="hud-badge-row">
+          <span class="hud-badge double-badge hidden" id="double-badge">2× DUPLA PONT</span>
+          <span class="hud-badge boss-badge hidden" id="boss-badge">WORLUK</span>
+        </div>
+        <div class="hud-high">REKORD: <span id="high-score">00000</span></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-panel hud-p2 hidden" id="hud-p2">
+          <div class="hud-label">
+            <span>2. JÁTÉKOS</span>
+            <span class="dot dot-p2"></span>
+          </div>
+          <div class="hud-score" id="score-p2">00000</div>
+          <div class="hud-lives" id="lives-p2" aria-label="2. játékos életei"></div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btn-camera" class="hud-icon-btn" title="Kamera váltása (C)">🎥 3D</button>
+          <button id="btn-mute" class="hud-icon-btn" title="Hang ki/be (M)">🔊</button>
+          <button id="btn-pause" class="hud-icon-btn" title="Szünet (P)">⏸</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom iconic radar bar -->
+    <footer id="radar-bar" class="hidden">
+      <div class="radar-side radar-left">
+        <span class="radar-stat-label">ELLENFÉL</span>
+        <span class="radar-stat-value" id="enemies-left">0</span>
+      </div>
+      <div class="radar-frame">
+        <div class="radar-title">ZORN RADAR</div>
+        <canvas id="radar-canvas" width="220" height="120"></canvas>
+      </div>
+      <div class="radar-side radar-right">
+        <span class="radar-stat-label">SZINT</span>
+        <span class="radar-stat-value" id="level-name">ARÉNA</span>
+      </div>
+    </footer>
+
+    <!-- Banner overlay for wave start / Worluk / Wizard / Pause -->
+    <div id="banner" class="banner hidden">
+      <div class="banner-title" id="banner-title">1. LABIRINTUS</div>
+      <div class="banner-sub" id="banner-sub">KÉSZÜLJ!</div>
+    </div>
+
+    <!-- Title / Menu Screen -->
+    <section id="title-screen" class="overlay-screen">
+      <div class="title-card">
+        <div class="title-eyebrow">RETRO ARCADE • 3D FELÚJÍTOTT VÁLTOZAT</div>
+        <h1 class="game-title">
+          <span class="title-top">WIZARD OF</span>
+          <span class="title-main">ZORN <span class="title-3d">3D</span></span>
+        </h1>
+        <p class="title-desc">
+          Tisztítsd meg a neon labirintust a Skarok, Vexar és Drakor szörnyektől,
+          használd a térkapukat és a radart — vigyázz, a láthatatlan ellenfelek csak a
+          támadás pillanatában villannak fel!
+        </p>
+
+        <div class="mode-selector">
+          <button id="btn-start-1p" class="btn-primary">
+            <span class="btn-icon">▶</span>
+            <span>1 JÁTÉKOS</span>
+          </button>
+          <button id="btn-start-2p" class="btn-secondary">
+            <span class="btn-icon">⚔</span>
+            <span>2 JÁTÉKOS</span>
+          </button>
+        </div>
+
+        <div class="camera-choice">
+          <span class="choice-label">Kamera:</span>
+          <button class="chip active" data-cam="arcade">3D Aréna</button>
+          <button class="chip" data-cam="follow">Követő 3D</button>
+          <button class="chip" data-cam="fps">Belső 3D</button>
+        </div>
+
+        <div class="monster-legend">
+          <div class="legend-item"><span class="m-swatch m-burwor"></span>Skarok <b>100</b></div>
+          <div class="legend-item"><span class="m-swatch m-garwor"></span>Vexar <b>200</b></div>
+          <div class="legend-item"><span class="m-swatch m-thorwor"></span>Drakor <b>500</b></div>
+          <div class="legend-item"><span class="m-swatch m-worluk"></span>Worluk <b>1000</b></div>
+          <div class="legend-item"><span class="m-swatch m-wizard"></span>Wizard <b>2500</b></div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-box">
+            <strong>1. játékos (Sárga):</strong>
+            <span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> mozog (rövid koppintás: csak fordul) • <kbd>SPACE</kbd> lő</span>
+          </div>
+          <div class="ctrl-box">
+            <strong>2. játékos (Kék):</strong>
+            <span><kbd>IJKL</kbd> mozog • <kbd>ENTER</kbd> vagy <kbd>SHIFT</kbd> lő</span>
+          </div>
+        </div>
+        <div class="title-high">LEGJOBB REKORD: <span id="title-high-score">00000</span></div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pause-screen" class="overlay-screen hidden">
+      <div class="modal-card">
+        <h2>SZÜNET</h2>
+        <p>Nyomd meg a <kbd>P</kbd> vagy <kbd>ESC</kbd> gombot a folytatáshoz.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn-primary">FOLYTATÁS</button>
+          <button id="btn-restart-pause" class="btn-secondary">ÚJ JÁTÉK</button>
+          <button id="btn-menu-pause" class="btn-ghost">FŐMENÜ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="gameover-screen" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div class="gameover-eyebrow" id="gameover-eyebrow">A LABIRINTUS GYŐZÖTT</div>
+        <h2 class="gameover-title">VÉGE A JÁTÉKNAK</h2>
+        <div class="gameover-stats">
+          <div class="go-stat">
+            <span>1. JÁTÉKOS</span>
+            <strong id="go-score-p1">00000</strong>
+          </div>
+          <div class="go-stat hidden" id="go-stat-p2">
+            <span>2. JÁTÉKOS</span>
+            <strong id="go-score-p2">00000</strong>
+          </div>
+          <div class="go-stat go-highlight">
+            <span>REKORD</span>
+            <strong id="go-high">00000</strong>
+          </div>
+        </div>
+        <div class="go-extra" id="go-extra">Elért szint: 1. labirintus</div>
+        <div class="modal-actions">
+          <button id="btn-retry" class="btn-primary">ÚJRA</button>
+          <button id="btn-menu-go" class="btn-ghost">FŐMENÜ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Touch controls (shown on mobile/touch) -->
+    <div id="touch-controls" class="hidden" aria-hidden="true">
+      <div class="touch-dpad">
+        <button data-dir="up" class="t-btn t-up">▲</button>
+        <button data-dir="left" class="t-btn t-left">◀</button>
+        <button data-dir="down" class="t-btn t-down">▼</button>
+        <button data-dir="right" class="t-btn t-right">▶</button>
+      </div>
+      <button id="touch-fire" class="t-fire">TŰZ</button>
+    </div>
+  </div>
+
+  <!-- Three.js import map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

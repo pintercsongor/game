@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TRAP GATE — 10 Pályás Retro Rage Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="crt-frame">
+    <div class="bezel">
+      <!-- Top HUD -->
+      <header class="hud">
+        <div class="hud-left">
+          <span class="hud-badge" id="hud-level">PÁLYA 01/10</span>
+          <span class="hud-title" id="hud-level-name">ÜDV A POKOLBAN</span>
+        </div>
+        <div class="hud-right">
+          <span class="hud-stat" title="Halálok">💀 <span id="hud-deaths">0</span></span>
+          <span class="hud-stat" title="Idő">⏱ <span id="hud-time">00:00</span></span>
+          <button class="icon-btn" id="btn-restart" title="Újrakezdés (R)">↻</button>
+          <button class="icon-btn" id="btn-levels" title="Pályaválasztó (Esc)">▦</button>
+          <button class="icon-btn" id="btn-blueprint" title="Tervrajz / Csapda nézet (B)">BP</button>
+          <button class="icon-btn" id="btn-crt" title="CRT Effekt (C)">CRT</button>
+          <button class="icon-btn" id="btn-mute" title="Hang (M)">♪</button>
+        </div>
+      </header>
+
+      <!-- Game Canvas Wrapper -->
+      <main class="screen-wrap" id="screen-wrap">
+        <canvas id="game" width="800" height="448"></canvas>
+        <div class="scanlines" id="scanlines"></div>
+        <div class="vignette"></div>
+
+        <!-- Status Flags Overlay (active modifiers like inverted / gravity) -->
+        <div class="mod-badges" id="mod-badges"></div>
+
+        <!-- Title Overlay -->
+        <div class="overlay" id="overlay-title">
+          <div class="panel title-panel">
+            <div class="devil-logo" aria-hidden="true">😈</div>
+            <h1 class="game-title">TRAP GATE</h1>
+            <p class="game-subtitle">10 PÁLYÁS RETRO RAGE GAME</p>
+            <div class="title-stats" id="title-stats"></div>
+            <div class="btn-row">
+              <button class="pixel-btn primary" id="btn-start">INDÍTÁS</button>
+              <button class="pixel-btn" id="btn-open-select">PÁLYÁK</button>
+            </div>
+            <div class="controls-hint">
+              <span>[← → / A D] MOZGÁS</span>
+              <span>[↑ / W / SPACE] UGRÁS</span>
+              <span>[R] ÚJRA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Select Overlay -->
+        <div class="overlay hidden" id="overlay-select">
+          <div class="panel select-panel">
+            <h2 class="overlay-heading">PÁLYAVÁLASZTÓ</h2>
+            <div class="level-grid" id="level-grid"></div>
+            <div class="btn-row">
+              <button class="pixel-btn" id="btn-close-select">VISSZA</button>
+              <button class="pixel-btn danger" id="btn-reset-progress">MENTÉS TÖRLÉSE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div class="overlay hidden" id="overlay-victory">
+          <div class="panel victory-panel">
+            <div class="crown-logo" aria-hidden="true">👑</div>
+            <h2 class="victory-title">LEGYŐZTED A TRAP GATE-ET!</h2>
+            <p class="victory-sub">MIND A 10 PÁLYA TELJESÍTVE</p>
+            <div class="victory-stats" id="victory-stats"></div>
+            <div class="btn-row">
+              <button class="pixel-btn primary" id="btn-play-again">ÚJRA JÁTSZOM</button>
+              <button class="pixel-btn" id="btn-victory-select">PÁLYÁK</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Touch Controls (shown on touch/small screens) -->
+      <div class="touch-controls" id="touch-controls">
+        <div class="touch-left">
+          <button class="touch-btn" id="touch-left" aria-label="Balra">◄</button>
+          <button class="touch-btn" id="touch-right" aria-label="Jobbra">►</button>
+        </div>
+        <div class="touch-right">
+          <button class="touch-btn jump-btn" id="touch-jump" aria-label="Ugrás">▲</button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="footer-bar">
+        <span>←/→ vagy A/D: mozgás · ↑/W/Space: ugrás · R: újra · B: tervrajz · M: hang · C: CRT</span>
+        <span id="footer-msg">BÍZZ SENKIBEN.</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
