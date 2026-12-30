@@ -22,11 +22,11 @@
     <header class="hero">
       <div class="status-pill">
         <span class="dot"></span>
-        <span>ARCADE COLLECTION · 02 JÁTÉK</span>
+        <span>ARCADE COLLECTION · 03 JÁTÉK</span>
       </div>
       <h1>Válassz egy <span class="gradient-text">klasszikust</span></h1>
       <p class="subtitle">
-        Két modern böngészős retro élmény, egyetlen helyen. Nincs telepítés — csak válassz, és indul a menet.
+        Három modern böngészős élmény, egyetlen helyen. Nincs telepítés — csak válassz, és indul a menet.
       </p>
     </header>
 
@@ -133,10 +133,67 @@
           <span class="arrow" aria-hidden="true">→</span>
         </div>
       </a>
+
+      <!-- Card 3: Csillagromok -->
+      <a class="game-card space" href="./csillagromok/" data-hotkey="3">
+        <div class="spotlight" aria-hidden="true"></div>
+        <div class="card-top">
+          <span class="card-index">03</span>
+          <span class="hotkey-badge">3</span>
+        </div>
+
+        <div class="art art-space" aria-hidden="true">
+          <div class="space-scene">
+            <svg viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Stars -->
+              <circle cx="38" cy="28" r="1.5" fill="#e2e8f0" opacity="0.8" />
+              <circle cx="88" cy="18" r="1" fill="#7dd3fc" opacity="0.9" />
+              <circle cx="204" cy="24" r="1.4" fill="#fde68a" opacity="0.85" />
+              <circle cx="282" cy="40" r="1.2" fill="#e2e8f0" opacity="0.7" />
+              <circle cx="268" cy="118" r="1.6" fill="#7dd3fc" opacity="0.75" />
+              <circle cx="52" cy="122" r="1.1" fill="#e2e8f0" opacity="0.65" />
+              <!-- Solar zone ring -->
+              <circle cx="242" cy="46" r="24" stroke="rgba(251,146,60,0.45)" stroke-width="1.5" stroke-dasharray="5 5" />
+              <circle cx="242" cy="46" r="9" fill="rgba(251,191,36,0.28)" stroke="#fb923c" stroke-width="1.4" />
+              <!-- Asteroid -->
+              <polygon points="186,88 206,76 226,86 222,110 198,118 180,104" fill="rgba(51,65,85,0.8)" stroke="#64748b" stroke-width="1.5" />
+              <path d="M196 90 L206 102 L214 96" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" />
+              <!-- Salvage beam -->
+              <line x1="126" y1="78" x2="188" y2="96" stroke="rgba(56,189,248,0.32)" stroke-width="7" />
+              <line x1="126" y1="78" x2="188" y2="96" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" />
+              <!-- Spacecraft -->
+              <g transform="translate(108 75) rotate(16)">
+                <polygon points="-24,0 -10,-6 -10,6" fill="rgba(251,191,36,0.75)" />
+                <polygon points="22,0 -6,-11 -15,-7 -15,7 -6,11" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1.6" />
+                <ellipse cx="4" cy="0" rx="6" ry="3.4" fill="#0ea5e9" />
+              </g>
+              <!-- Scrap crate -->
+              <rect x="64" y="42" width="16" height="16" rx="2" transform="rotate(-14 72 50)" fill="rgba(30,41,59,0.9)" stroke="#22d3ee" stroke-width="1.5" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="tags">
+            <span>ŰRTÚLÉLÉS</span>
+            <span>SCI-FI</span>
+            <span>FEJLESZTÉS</span>
+          </div>
+          <h2>Csillagromok</h2>
+          <p>
+            Kezeld az oxigént, üzemanyagot, energiát és burkolatot egy aszteroidamezőben. Napviharok, drónok és hajófejlesztések.
+          </p>
+        </div>
+
+        <div class="card-footer">
+          <span class="cta">Játék indítása</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
     </section>
 
     <footer class="footer">
-      <span>Tipp: nyomj <kbd>1</kbd> vagy <kbd>2</kbd> gombot a gyors indításhoz</span>
+      <span>Tipp: nyomj <kbd>1</kbd>, <kbd>2</kbd> vagy <kbd>3</kbd> gombot a gyors indításhoz</span>
       <span>GitHub Pages ready · Nincs külső backend</span>
     </footer>
   </main>
@@ -153,12 +210,14 @@
       });
     });
 
-    // Keyboard shortcuts: 1 or 2 to launch
+    // Keyboard shortcuts: 1, 2 or 3 to launch
     window.addEventListener('keydown', (e) => {
       if (e.key === '1') {
         window.location.href = './labyrinth-of-zorn-3d/';
       } else if (e.key === '2') {
         window.location.href = './trap-gate/';
+      } else if (e.key === '3') {
+        window.location.href = './csillagromok/';
       }
     });
   </script>
