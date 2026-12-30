@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Csillagromok — Űrtúlélés</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Csillagromok játékvászon"></canvas>
+
+    <!-- Visual feedback overlays -->
+    <div id="vignette-critical" class="screen-overlay" aria-hidden="true"></div>
+    <div id="solar-wash" class="screen-overlay" aria-hidden="true"></div>
+    <div id="damage-flash" class="screen-overlay" aria-hidden="true"></div>
+    <div id="scanlines" class="screen-overlay" aria-hidden="true"></div>
+
+    <!-- HUD (shown during active gameplay) -->
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <!-- Top Left: 4 Core Resource Bars -->
+      <section class="hud-panel resources-panel">
+        <div class="panel-header">
+          <span class="panel-title">HAJÓ TELEMETRIA</span>
+          <span id="ship-status-badge" class="status-badge ok">STABIL</span>
+        </div>
+
+        <div class="resource-row" data-resource="oxygen">
+          <div class="resource-label">
+            <span class="res-icon o2-icon">O₂</span>
+            <span>Oxigén</span>
+            <span id="val-oxygen" class="res-value">100%</span>
+          </div>
+          <div class="bar-track"><div id="bar-oxygen" class="bar-fill bar-oxygen" style="width:100%"></div></div>
+          <div id="note-oxygen" class="res-note"></div>
+        </div>
+
+        <div class="resource-row" data-resource="fuel">
+          <div class="resource-label">
+            <span class="res-icon fuel-icon">ÜZ</span>
+            <span>Üzemanyag</span>
+            <span id="val-fuel" class="res-value">100%</span>
+          </div>
+          <div class="bar-track"><div id="bar-fuel" class="bar-fill bar-fuel" style="width:100%"></div></div>
+          <div id="note-fuel" class="res-note"></div>
+        </div>
+
+        <div class="resource-row" data-resource="energy">
+          <div class="resource-label">
+            <span class="res-icon energy-icon">EN</span>
+            <span>Energia</span>
+            <span id="val-energy" class="res-value">100%</span>
+          </div>
+          <div class="bar-track"><div id="bar-energy" class="bar-fill bar-energy" style="width:100%"></div></div>
+          <div id="note-energy" class="res-note"></div>
+        </div>
+
+        <div class="resource-row" data-resource="hull">
+          <div class="resource-label">
+            <span class="res-icon hull-icon">BK</span>
+            <span>Burkolat</span>
+            <span id="val-hull" class="res-value">100/100</span>
+          </div>
+          <div class="bar-track"><div id="bar-hull" class="bar-fill bar-hull" style="width:100%"></div></div>
+          <div id="note-hull" class="res-note"></div>
+        </div>
+
+        <div class="scrap-row">
+          <div class="scrap-info">
+            <span class="scrap-icon">◈</span>
+            <span class="scrap-label">Alkatrész:</span>
+            <span id="val-scrap" class="scrap-value">0</span>
+          </div>
+          <button id="btn-repair" class="hud-btn small" type="button" title="Gyors javítás (E)">
+            <span>Javítás [E]</span>
+            <span class="cost-tag">10◈</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Top Center: Cycle, Time, Solar Storm Banner -->
+      <div class="hud-center-top">
+        <div class="telemetry-strip">
+          <div class="strip-item">
+            <span class="strip-label">CIKLUS</span>
+            <span id="val-cycle" class="strip-val">1</span>
+          </div>
+          <div class="strip-divider"></div>
+          <div class="strip-item">
+            <span class="strip-label">TÚLÉLÉS</span>
+            <span id="val-time" class="strip-val">00:00</span>
+          </div>
+          <div class="strip-divider"></div>
+          <div class="strip-item">
+            <span class="strip-label">TÁVOLSÁG</span>
+            <span id="val-distance" class="strip-val">0 m</span>
+          </div>
+          <div class="strip-divider"></div>
+          <div class="strip-item">
+            <span class="strip-label">DRÓN</span>
+            <span id="val-drones" class="strip-val">0</span>
+          </div>
+        </div>
+
+        <div id="solar-banner" class="solar-banner hidden">
+          <span class="solar-dot"></span>
+          <span id="solar-banner-text">Napvihar közeleg!</span>
+          <span id="solar-banner-timer" class="solar-timer">10s</span>
+        </div>
+
+        <div id="shadow-indicator" class="shadow-badge hidden">
+          <span>ÁRNYÉKBAN — VÉDETT</span>
+        </div>
+      </div>
+
+      <!-- Top Right: Actions & Audio -->
+      <div class="hud-panel top-right-panel">
+        <button id="btn-upgrades" class="hud-btn accent" type="button">
+          <span>Fejlesztések [U]</span>
+          <span id="upgrade-affordable-dot" class="affordable-dot hidden"></span>
+        </button>
+        <div class="icon-btn-row">
+          <button id="btn-pause" class="hud-btn icon-btn" type="button" title="Szünet (P)">
+            <span id="pause-icon">❚❚</span>
+            <span class="btn-sub">Szünet</span>
+          </button>
+          <button id="btn-mute" class="hud-btn icon-btn" type="button" title="Hang ki/be (M)">
+            <span id="mute-icon">🔊</span>
+            <span class="btn-sub">Hang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Left: Systems Power Allocation / Toggles -->
+      <section class="hud-panel systems-panel">
+        <div class="panel-header">
+          <span class="panel-title">RENDSZEREK</span>
+          <span class="panel-hint">Napvihar alatt kapcsold ki a nem kritikusat</span>
+        </div>
+        <div class="systems-grid">
+          <button id="sys-o2" class="sys-btn active" type="button" title="Oxigén szintézis (1)">
+            <span class="sys-key">1</span>
+            <span class="sys-name">O₂ szintézis</span>
+            <span class="sys-state">BE</span>
+          </button>
+          <button id="sys-shield" class="sys-btn active" type="button" title="Pajzsrendszer (2)">
+            <span class="sys-key">2</span>
+            <span class="sys-name">Pajzs modul</span>
+            <span class="sys-state">BE</span>
+          </button>
+          <button id="sys-sensors" class="sys-btn active" type="button" title="Szenzorok / Jelzőfények (3)">
+            <span class="sys-key">3</span>
+            <span class="sys-name">Szenzorok</span>
+            <span class="sys-state">BE</span>
+          </button>
+        </div>
+        <div class="active-controls-row">
+          <button id="btn-shield-toggle" class="hud-btn shield-btn" type="button" title="Pajzs aktiválása (Q)">
+            <span>Pajzs [Q]</span>
+            <span id="shield-status-text" class="state-pill">KI</span>
+          </button>
+          <button id="btn-salvage-hint" class="hud-btn salvage-pill" type="button" title="Bontósugár (SPACE / Bal klikk)">
+            <span>Bontósugár [SPACE]</span>
+            <span id="salvage-status-text" class="state-pill">KÉSZ</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Bottom Right: Event Notifications Feed -->
+      <aside id="event-feed" class="event-feed" aria-live="polite"></aside>
+
+      <!-- Subtle Minimap / Radar -->
+      <div class="radar-wrap">
+        <canvas id="radar-canvas" width="140" height="140"></canvas>
+        <span class="radar-label">RADAR</span>
+      </div>
+    </div>
+
+    <!-- Upgrades Drawer / Modal -->
+    <div id="upgrades-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="upgrades-title">
+      <div class="modal-card upgrades-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="upgrades-title">Hajó fejlesztések</h2>
+            <p class="modal-subtitle">Alkatrészek felhasználása rendszerek megerősítésére</p>
+          </div>
+          <div class="modal-scrap-pill">
+            <span>◈</span>
+            <strong id="upgrade-scrap-val">0</strong>
+            <span>alkatrész</span>
+          </div>
+        </div>
+
+        <div id="upgrades-list" class="upgrades-list"></div>
+
+        <div class="modal-footer">
+          <span class="key-hint">Tipp: a fejlesztés alatt a játék szünetel.</span>
+          <button id="btn-close-upgrades" class="primary-btn" type="button">Vissza a játékba [U]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card compact-card">
+        <h2>Szünet</h2>
+        <p class="modal-subtitle">A hajó rendszerei készenléti módban vannak.</p>
+        <div class="pause-actions">
+          <button id="btn-resume" class="primary-btn" type="button">Folytatás [P]</button>
+          <button id="btn-restart-pause" class="secondary-btn" type="button">Újrakezdés</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="fullscreen-screen">
+      <div class="start-card">
+        <div class="title-block">
+          <div class="eyebrow">2D ŰRTÚLÉLÉS • SZEKTOR 07-B</div>
+          <h1 class="game-title">CSILLAGROMOK</h1>
+          <p class="game-tagline">
+            Sérült moduláris hajód egy halálos aszteroida- és roncsmezőben sodródik.
+            Gyűjts nyersanyagot, éld túl a napviharokat, és tartsd életben a rendszereket!
+          </p>
+        </div>
+
+        <div class="section-label">VÁLASSZ INDULÓ HELYZETET</div>
+        <div id="preset-grid" class="preset-grid">
+          <button class="preset-card selected" data-preset="research" type="button">
+            <div class="preset-top">
+              <span class="preset-badge">EGYENSÚLY</span>
+              <span class="preset-icon">✦</span>
+            </div>
+            <h3>Sérült kutatóhajó</h3>
+            <p>Nagyobb szenzor- és bontósugár-hatótáv, de gyengébb burkolat.</p>
+            <div class="preset-stats">
+              <span>Burkolat: 80</span>
+              <span>Sugár: +30%</span>
+              <span>Szenzor: +35%</span>
+            </div>
+          </button>
+
+          <button class="preset-card" data-preset="convoy" type="button">
+            <div class="preset-top">
+              <span class="preset-badge warn">KOCKÁZATOS</span>
+              <span class="preset-icon">◈</span>
+            </div>
+            <h3>Szétszórt konvoj</h3>
+            <p>Sok közeli roncs és kezdő alkatrész, viszont kritikusan kevés üzemanyag.</p>
+            <div class="preset-stats">
+              <span>Alkatrész: 25</span>
+              <span>Üzemanyag: 42%</span>
+              <span>Roncs: ++</span>
+            </div>
+          </button>
+
+          <button class="preset-card" data-preset="solar" type="button">
+            <div class="preset-top">
+              <span class="preset-badge hot">EXTRÉM</span>
+              <span class="preset-icon">☀</span>
+            </div>
+            <h3>Csillagközelben</h3>
+            <p>Villámgyors energia-visszatöltés, de sokkal gyakoribb és erősebb napviharok.</p>
+            <div class="preset-stats">
+              <span>Energia: +55%</span>
+              <span>Napvihar: ++</span>
+              <span>Zónák: ++</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="controls-legend">
+          <div class="legend-item"><kbd>W A S D</kbd> / <kbd>↑↓←→</kbd> <span>Hajtómű</span></div>
+          <div class="legend-item"><kbd>SHIFT</kbd> <span>Vészgyorsítás</span></div>
+          <div class="legend-item"><kbd>SPACE</kbd> / <span>Bal klikk</span> <span>Bontósugár</span></div>
+          <div class="legend-item"><kbd>E</kbd> <span>Javítás (10◈)</span></div>
+          <div class="legend-item"><kbd>Q</kbd> <span>Pajzs</span></div>
+          <div class="legend-item"><kbd>1 2 3</kbd> <span>Rendszerek ki/be</span></div>
+          <div class="legend-item"><kbd>U</kbd> <span>Fejlesztések</span></div>
+          <div class="legend-item"><kbd>M</kbd> <span>Hang ki/be</span></div>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start" class="primary-btn large" type="button">KÜLDETÉS INDÍTÁSA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="fullscreen-screen hidden">
+      <div class="gameover-card">
+        <div class="eyebrow danger">JEL MEGSZAKADT</div>
+        <h2 class="gameover-title">A hajó elveszett</h2>
+        <div class="cause-box">
+          <span class="cause-label">VESZTESÉG OKA</span>
+          <strong id="go-cause">Elfogyott az oxigén</strong>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">TÚLÉLÉSI IDŐ</span>
+            <strong id="go-time">00:00</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">ELÉRT CIKLUS</span>
+            <strong id="go-cycle">1</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">GYŰJTÖTT ALKATRÉSZ</span>
+            <strong id="go-scrap">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">MEGTETT TÁVOLSÁG</span>
+            <strong id="go-distance">0 m</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">LELŐTT DRÓNOK</span>
+            <strong id="go-drones">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">KIHEVERT NAPVIHAROK</span>
+            <strong id="go-storms">0</strong>
+          </div>
+        </div>
+
+        <div class="go-actions">
+          <button id="btn-restart" class="primary-btn large" type="button">ÚJRAKEZDÉS</button>
+          <button id="btn-back-menu" class="secondary-btn" type="button">Kezdőképernyő</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
